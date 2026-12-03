@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from src.agent import run_mock_agent
+from src.agent import _build_audit_prompt, run_mock_agent
 from src.main import main as cli_main
 from src.tools import AuditToolbox
 
@@ -185,4 +185,35 @@ def test_cli_erros_entrada_e_mock(tmp_path: Path) -> None:
     out_file = tmp_path / "cli_out.md"
     ok_code = cli_main(["--mock", "--input", str(valid_dir), "--output", str(out_file)])
     assert ok_code == 0
+    assert out_file.exists()
+
+
+def test_custom_task_prompt_e_cli(tmp_path: Path) -> None:
+    default_prompt = _build_audit_prompt(Path("data/mock_records"), Path("output/rel.md"))
+    assert "auditar TODOS os documentos" in default_prompt
+    assert "SOLICITAÇÃO DO USUÁRIO" not in default_prompt
+
+    custom_prompt = _build_audit_prompt(
+        Path("data/mock_records"),
+        Path("output/rel.md"),
+        task="Qual fornecedor teve o maior valor?",
+    )
+    assert "SOLICITAÇÃO DO USUÁRIO:" in custom_prompt
+    assert "Qual fornecedor teve o maior valor?" in custom_prompt
+    assert "apenas se a solicitação pedir" in custom_prompt
+
+    valid_dir = Path(__file__).resolve().parent.parent / "data" / "mock_records"
+    out_file = tmp_path / "cli_task.md"
+    code = cli_main(
+        [
+            "--mock",
+            "--input",
+            str(valid_dir),
+            "--output",
+            str(out_file),
+            "--task",
+            "Liste divergências",
+        ]
+    )
+    assert code == 0
     assert out_file.exists()

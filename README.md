@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Gemini API](https://img.shields.io/badge/Gemini%20API-Function%20Calling-4285F4?logo=google&logoColor=white)
 ![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?logo=pydantic&logoColor=white)
-![Tests](https://img.shields.io/badge/pytest-6%20passed-2ea44f?logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/pytest-7%20passed-2ea44f?logo=pytest&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 > Agente de IA baseado em **Tool Calling (padrão ReAct)** em Python que inspeciona lotes de registros JSON/TXT, valida regras de negócio de forma determinística e gera um relatório consolidado de auditoria em Markdown.
@@ -80,7 +80,7 @@ ai-doc-audit-agent/
 │   ├── agent.py              # Loop ReAct (Gemini API) + modo offline determinístico (--mock)
 │   └── main.py               # Interface CLI (python -m src.main)
 ├── tests/
-│   └── test_tools.py         # 6 testes unitários e de fluxo ponta a ponta
+│   └── test_tools.py         # 7 testes unitários e de fluxo ponta a ponta
 ├── .env.example
 ├── .gitignore
 ├── LICENSE
@@ -171,7 +171,12 @@ python -m src.main --input data/mock_records --output output/relatorio_auditoria
 python -m src.main --input data/mock_records --output output/relatorio_mock.md --mock
 ```
 
-Outras opções disponíveis via CLI: `--model <nome>`, `--max-steps 15` e `--verbose` (exibe logs `DEBUG`).
+Outras opções disponíveis via CLI:
+- `--task "<pergunta ou ordem>"` — permite fazer perguntas livres ou tarefas específicas sobre a pasta (sem precisar gerar o relatório completo), usando o mesmo motor ReAct:
+  ```bash
+  python -m src.main --input data/mock_records --task "Qual fornecedor teve o maior valor total e quais erros existem no registro AUD-2026-0003?"
+  ```
+- `--model <nome>`, `--max-steps 15` e `--verbose` (exibe logs `DEBUG`).
 
 ### 5. Executar os testes automatizados
 

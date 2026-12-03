@@ -57,6 +57,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Número máximo de iterações no loop ReAct do agente (padrão: 15).",
     )
     parser.add_argument(
+        "--task",
+        default=None,
+        help=(
+            "Instrução ou pergunta customizada para o agente responder sobre os documentos "
+            "(se omitido, executa a auditoria completa padrão com relatório Markdown)."
+        ),
+    )
+    parser.add_argument(
         "--mock",
         action="store_true",
         help="Executa o fluxo completo offline sem chamar a API do Gemini.",
@@ -113,13 +121,18 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.mock:
-            result = run_mock_agent(input_dir=input_dir, output_path=output_path)
+            result = run_mock_agent(
+                input_dir=input_dir,
+                output_path=output_path,
+                task=args.task,
+            )
         else:
             result = run_audit_agent(
                 input_dir=input_dir,
                 output_path=output_path,
                 model=args.model,
                 max_steps=args.max_steps,
+                task=args.task,
             )
     except PermissionError:
         print(
@@ -132,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[ERRO] Falha durante a execução do agente: {exc}", file=sys.stderr)
         return 1
 
-    if not result.get("report_saved"):
+    if not result.get("custom_task") and not result.get("report_saved"):
         print(
             "[AVISO] O agente finalizou sem gravar o relatório Markdown esperado.",
             file=sys.stderr,

@@ -16,8 +16,30 @@ from src.tools import AuditToolbox, BusinessRulesConfig, TOOL_DECLARATIONS
 logger = logging.getLogger("ai_doc_audit_agent")
 
 
-def _build_audit_prompt(input_dir: Path, output_path: Path) -> str:
-    """Monta as instruções do sistema e do objetivo da auditoria para o agente."""
+def _build_audit_prompt(
+    input_dir: Path,
+    output_path: Path,
+    task: Optional[str] = None,
+) -> str:
+    """Monta as instruções do sistema e do objetivo (auditoria padrão ou tarefa customizada)."""
+    if task and task.strip():
+        clean_task = task.strip()
+        return (
+            "Você é um Agente de Análise e Auditoria Documental autônomo seguindo o padrão ReAct.\n"
+            f"Pasta de documentos disponível: '{input_dir}'.\n"
+            f"Caminho padrão de relatório (caso precise salvar): '{output_path}'.\n\n"
+            f"SOLICITAÇÃO DO USUÁRIO:\n{clean_task}\n\n"
+            "Diretrizes de execução:\n"
+            "1. Primeiro, chame `listar_documentos` usando pasta='.' para descobrir os arquivos disponíveis.\n"
+            "2. Use `ler_registro` para inspecionar os documentos necessários para responder com precisão.\n"
+            "3. Sempre que a solicitação envolver conformidade, regras, valores ou erros, chame "
+            "`validar_regras_negocio` passando o registro completo retornado por `ler_registro`.\n"
+            "4. Chame `gerar_relatorio_auditoria` apenas se a solicitação pedir para gerar ou salvar "
+            "um relatório em arquivo.\n"
+            "5. Ao concluir as consultas, responda em português de forma clara, objetiva e fundamentada "
+            "nos dados lidos."
+        )
+
     return (
         "Você é um Agente de Auditoria Documental autônomo seguindo o padrão ReAct.\n"
         f"Sua missão é auditar TODOS os documentos disponíveis na pasta '{input_dir}' "
@@ -67,6 +89,7 @@ def run_audit_agent(
     model: Optional[str] = None,
     max_steps: int = 15,
     rules: Optional[BusinessRulesConfig] = None,
+    task: Optional[str] = None,
 ) -> dict[str, Any]:
     """Executa o loop ReAct com Function Calling nativo da Gemini Interactions API."""
     resolved_input = Path(input_dir)
@@ -79,17 +102,25 @@ def run_audit_agent(
     history: list[dict[str, Any]] = [
         {
             "type": "user_input",
-            "content": [{"type": "text", "text": _build_audit_prompt(resolved_input, resolved_output)}],
+            "content": [
+                {
+                    "type": "text",
+                    "text": _build_audit_prompt(resolved_input, resolved_output, task=task),
+                }
+            ],
         }
     ]
 
     trace_events: list[dict[str, Any]] = []
     tool_calls_count = 0
     report_saved = False
+    is_custom_task = bool(task and task.strip())
 
     print(f"Iniciando Agente de Auditoria (modelo: {model_name})")
     print(f"Pasta alvo : {toolbox.base_dir}")
     print(f"Saida      : {toolbox.output_path}")
+    if is_custom_task:
+        print(f"Tarefa     : {task.strip()}")
     print("-" * 70)
 
     for step_idx in range(1, max_steps + 1):
@@ -121,7 +152,8 @@ def run_audit_agent(
                 "model": model_name,
                 "steps": step_idx,
                 "tool_calls_count": tool_calls_count,
-                "report_saved": report_saved or resolved_output.exists(),
+                "report_saved": report_saved if is_custom_task else (report_saved or resolved_output.exists()),
+                "custom_task": is_custom_task,
                 "output_path": str(resolved_output),
                 "final_answer": final_answer,
                 "trace": trace_events,
@@ -172,6 +204,7 @@ def run_mock_agent(
     input_dir: Path | str,
     output_path: Path | str,
     rules: Optional[BusinessRulesConfig] = None,
+    task: Optional[str] = None,
 ) -> dict[str, Any]:
     """Executa o mesmo fluxo sequencial de ferramentas em modo offline determinístico (--mock)."""
     resolved_input = Path(input_dir)
@@ -180,10 +213,13 @@ def run_mock_agent(
 
     trace_events: list[dict[str, Any]] = []
     tool_calls_count = 0
+    is_custom_task = bool(task and task.strip())
 
     print("Iniciando Agente de Auditoria (modo: --mock offline)")
     print(f"Pasta alvo : {toolbox.base_dir}")
     print(f"Saida      : {toolbox.output_path}")
+    if is_custom_task:
+        print(f"Tarefa     : {task.strip()} (aviso: --mock executa o fluxo offline padrão)")
     print("-" * 70)
 
     def _call(step_idx: int, tool_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
@@ -247,6 +283,7 @@ def run_mock_agent(
         "steps": step_cursor + 1,
         "tool_calls_count": tool_calls_count,
         "report_saved": bool(report_obs.get("salvo")),
+        "custom_task": is_custom_task,
         "output_path": str(resolved_output),
         "final_answer": final_answer,
         "trace": trace_events,
