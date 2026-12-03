@@ -1,0 +1,18 @@
+{
+  "protocolo": "AUD-2026-0002",
+  "fornecedor": "Consultoria Alfa Dados Ltda",
+  "data_emissao": "14/03/2026",
+  "categoria": "Consultoria Técnica",
+  "aprovador": "Carlos Mendes",
+  "valor_total": 890.50,
+  "itens": [
+    {
+      "descricao": "Mapeamento de fluxo ETL e qualidade de dados",
+      "valor": 540.50
+    },
+    {
+      "descricao": "Revisão de documentação técnica",
+      "valor": 350.00
+    }
+  ]
+}

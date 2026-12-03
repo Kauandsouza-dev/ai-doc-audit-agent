@@ -1,0 +1,9 @@
+Protocolo: AUD-2026-0004
+Fornecedor: Estúdio Prisma Treinamentos Ltda
+Data de Emissao: 22/03/2026
+Categoria: Treinamento Corporativo
+Aprovador: Marina Costa
+Valor Total: 1200.00
+Itens:
+- Workshop Python Aplicado: 700.00
+- Material Didatico Digital: 500.00

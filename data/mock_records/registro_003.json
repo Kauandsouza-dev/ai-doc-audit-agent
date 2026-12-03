@@ -1,0 +1,18 @@
+{
+  "protocolo": "AUD-2026-0003",
+  "fornecedor": "Logística Horizonte S/A",
+  "data_emissao": "18/03/2026",
+  "categoria": "Logística",
+  "aprovador": "",
+  "valor_total": 950.00,
+  "itens": [
+    {
+      "descricao": "Frete interestadual de equipamentos",
+      "valor": 300.00
+    },
+    {
+      "descricao": "Seguro de transporte e rastreamento",
+      "valor": 450.00
+    }
+  ]
+}

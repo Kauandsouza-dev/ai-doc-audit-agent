@@ -1,0 +1,22 @@
+# Ambiente virtual e caches Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Segredos e variáveis locais
+.env
+.env.*
+!.env.example
+
+# Saídas geradas em execução
+output/
+*.log
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

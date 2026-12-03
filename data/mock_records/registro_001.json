@@ -1,0 +1,18 @@
+{
+  "protocolo": "AUD-2026-0001",
+  "fornecedor": "Nuvem Segura Serviços Digitais Ltda",
+  "data_emissao": "10/03/2026",
+  "categoria": "Infraestrutura Cloud",
+  "aprovador": "Marina Costa",
+  "valor_total": 1450.00,
+  "itens": [
+    {
+      "descricao": "Hospedagem gerenciada de banco de dados",
+      "valor": 850.00
+    },
+    {
+      "descricao": "Monitoramento e backup automatizado",
+      "valor": 600.00
+    }
+  ]
+}
