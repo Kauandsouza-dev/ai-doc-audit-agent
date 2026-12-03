@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Gemini API](https://img.shields.io/badge/Gemini%20API-Function%20Calling-4285F4?logo=google&logoColor=white)
 ![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?logo=pydantic&logoColor=white)
-![Tests](https://img.shields.io/badge/pytest-7%20passed-2ea44f?logo=pytest&logoColor=white)
+[![CI](https://github.com/Kauandsouza-dev/ai-doc-audit-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Kauandsouza-dev/ai-doc-audit-agent/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 > Agente de IA baseado em **Tool Calling (padrão ReAct)** em Python que inspeciona lotes de registros JSON/TXT, valida regras de negócio de forma determinística e gera um relatório consolidado de auditoria em Markdown.
